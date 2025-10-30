@@ -84,7 +84,7 @@ public class GUIHandler implements Listener {
 
             if (!p.hasPermission(tag.getPermission())) {
                 sms(p, Lang.CMD_NO_PERMS.getConfigValue(new String[]{
-                    "deluxetags.tag." + id
+                        "deluxetags.tag." + id
                 }));
                 TagGUI.close(p);
                 p.closeInventory();
@@ -111,7 +111,9 @@ public class GUIHandler implements Listener {
 
         } else if (slot == 49) {
             final DeluxeTag tag = plugin.getTagsHandler().getPlayerActiveTag(p);
-            if (tag == null || tag.getDisplayTag(p).isEmpty() || plugin.getTagsHandler().isUsingDefaultTag(p) || plugin.getTagsHandler().isUsingForcedTag(p)) {
+            if (tag == null || tag.getDisplayTag(p).isEmpty() ||
+                    plugin.getTagsHandler().isUsingDefaultTag(p) ||
+                    plugin.getTagsHandler().isUsingForcedTag(p)) {
                 p.updateInventory();
                 return;
             }
@@ -126,7 +128,8 @@ public class GUIHandler implements Listener {
             p.updateInventory();
 
         } else if (slot == 45) {
-            openMenu(p, gui.getPage()-1);
+            openMenu(p, gui.getPage() - 1);
+
         } else if (slot == 51) {
             TagGUI.close(p);
             p.closeInventory();
@@ -134,7 +137,6 @@ public class GUIHandler implements Listener {
             plugin.getLogger().info("Sending player to store item url");
             plugin.getLogger().info(plugin.getCfg().getStoreItemUrl());
 
-            
             String storeUrl = plugin.getCfg().getStoreItemUrl();
             String tellrawCmd = "tellraw " + p.getName() + " [" +
                     "{\"text\":\"§l§7[§r\",\"color\":\"gray\"}," +
@@ -149,13 +151,10 @@ public class GUIHandler implements Listener {
                     "{\"text\":\" §l§7★\",\"color\":\"gray\"}" +
                     "]";
 
-
-
             Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), tellrawCmd);
 
-
-    } else if (slot == 53) {
-            openMenu(p, gui.getPage()+1);
+        } else if (slot == 53) {
+            openMenu(p, gui.getPage() + 1);
         }
     }
 
@@ -171,6 +170,17 @@ public class GUIHandler implements Listener {
         }
     }
 
+    /**
+     * Compatibility: clones provided ItemStack (legacy support).
+     */
+    public static ItemStack createItem(ItemStack item) {
+        if (item == null) return null;
+        return item.clone();
+    }
+
+    /**
+     * Core menu builder.
+     */
     public boolean openMenu(Player p, int page) {
         List<String> ids = plugin.getTagsHandler().getPlayerVisibleTagIdentifiers(p);
         if (ids.isEmpty()) {
@@ -207,103 +217,58 @@ public class GUIHandler implements Listener {
                 tag = plugin.getDummyTag();
             }
 
-            if (tag.hasPermissionToUse(p)) {
-                gui.setItem(
-                    count,
-                    TagGUI.createItem(
-                        options.getTagSelectItem().getMaterial(),
-                        options.getTagSelectItem().getData(),
-                        1,
-                        plugin.setPlaceholders(p, replacePageNumbers(options.getTagSelectItem().getName(), page, hasNextPage), tag),
-                        processLore(options.getTagSelectItem().getLore(), p, tag, page, hasNextPage)
-                    )
-                );
-            } else {
-                gui.setItem(
-                    count,
-                    TagGUI.createItem(
-                        options.getTagVisibleItem().getMaterial(),
-                        options.getTagVisibleItem().getData(),
-                        1,
-                        plugin.setPlaceholders(p, replacePageNumbers(options.getTagVisibleItem().getName(), page, hasNextPage), tag),
-                        processLore(options.getTagVisibleItem().getLore(), p, tag, page, hasNextPage)
-                    )
-                );
-            }
+            DisplayItem itemToDisplay = tag.hasPermissionToUse(p)
+                    ? options.getTagSelectItem()
+                    : options.getTagVisibleItem();
+
+            ItemStack icon = TagGUI.createItem(
+                    itemToDisplay,
+                    1
+            );
+
+            gui.setItem(count, icon);
             count++;
         }
         gui.setTags(tags);
 
+        // Divider row
         ItemStack divider = TagGUI.createItem(
-            options.getDividerItem().getMaterial(),
-            options.getDividerItem().getData(),
-            1,
-            plugin.setPlaceholders(p, replacePageNumbers(options.getDividerItem().getName(), page, hasNextPage), null),
-            processLore(options.getDividerItem().getLore(), p, null, page, hasNextPage)
+                options.getDividerItem(), 1
         );
         for (int b = 36; b < 45; b++) {
             gui.setItem(b, divider);
         }
 
+        // Current tag display
         final DeluxeTag currentTag = plugin.getTagsHandler().getPlayerActiveTag(p);
-        DisplayItem currentTagItem;
+        DisplayItem currentTagItem = (currentTag == null || currentTag.getIdentifier().isEmpty())
+                ? options.getNoTagItem()
+                : options.getHasTagItem();
 
-        if (currentTag == null || currentTag.getIdentifier().isEmpty()) {
-            currentTagItem = options.getNoTagItem();
-        } else {
-            currentTagItem = options.getHasTagItem();
-        }
-
-        ItemStack info = TagGUI.createItem(
-            currentTagItem.getMaterial(),
-            currentTagItem.getData(),
-            1,
-            plugin.setPlaceholders(p, replacePageNumbers(currentTagItem.getName(), page, hasNextPage), null),
-            processLore(currentTagItem.getLore(), p, null, page, hasNextPage)
-        );
+        ItemStack info = TagGUI.createItem(currentTagItem, 1);
         gui.setItem(49, info);
 
-        ItemStack exit = TagGUI.createItem(
-            options.getExitItem().getMaterial(),
-            options.getExitItem().getData(),
-            1,
-            plugin.setPlaceholders(p, replacePageNumbers(options.getExitItem().getName(), page, hasNextPage), null),
-            processLore(options.getExitItem().getLore(), p, null, page, hasNextPage)
-        );
+        // Exit buttons
+        ItemStack exit = TagGUI.createItem(options.getExitItem(), 1);
         gui.setItem(48, exit);
         gui.setItem(50, exit);
 
+        // Previous page
         if (page > 1) {
-            ItemStack previousPage = TagGUI.createItem(
-                options.getPreviousPageItem().getMaterial(),
-                options.getPreviousPageItem().getData(),
-                1,
-                plugin.setPlaceholders(p, replacePageNumbers(options.getPreviousPageItem().getName().replace("%page%", String.valueOf(page-1)), page, hasNextPage), null),
-                processLore(options.getPreviousPageItem().getLore(), p, null, page, hasNextPage)
-            );
+            ItemStack previousPage = TagGUI.createItem(options.getPreviousPageItem(), 1);
             gui.setItem(45, previousPage);
         }
 
+        // Next page
         if (hasNextPage) {
-            ItemStack nextPage = TagGUI.createItem(
-                options.getNextPageItem().getMaterial(),
-                options.getNextPageItem().getData(),
-                1,
-                plugin.setPlaceholders(p, replacePageNumbers(options.getNextPageItem().getName().replace("%page%", String.valueOf(page+1)), page, true), null),
-                processLore(options.getNextPageItem().getLore(), p, null, page, true)
-            );
+            ItemStack nextPage = TagGUI.createItem(options.getNextPageItem(), 1);
             gui.setItem(53, nextPage);
         }
 
+        // Store item (ItemsAdder supported)
         DisplayItem storeItem = options.getStoreItem();
         if (storeItem != null) {
-            ItemStack store = TagGUI.createItem(
-                storeItem.getMaterial(),
-                storeItem.getData(),
-                1,
-                plugin.setPlaceholders(p, replacePageNumbers(storeItem.getName(), page, hasNextPage), null),
-                processLore(storeItem.getLore(), p, null, page, hasNextPage)
-            );
+            ItemStack store = TagGUI.createItem(storeItem, 1);
             gui.setItem(51, store);
         }
 
@@ -318,12 +283,12 @@ public class GUIHandler implements Listener {
         }
 
         line = line
-            .replace("%previous_page%", page == 1 ? "" : Integer.toString(page  -1))
-            .replace("{previous_page}", page == 1 ? "" : Integer.toString(page  -1))
-            .replace("%current_page%", Integer.toString(page))
-            .replace("{current_page}", Integer.toString(page))
-            .replace("%next_page%", hasNextPage ? Integer.toString(page + 1) : "")
-            .replace("{next_page}", hasNextPage ? Integer.toString(page + 1) : "");
+                .replace("%previous_page%", page == 1 ? "" : Integer.toString(page - 1))
+                .replace("{previous_page}", page == 1 ? "" : Integer.toString(page - 1))
+                .replace("%current_page%", Integer.toString(page))
+                .replace("{current_page}", Integer.toString(page))
+                .replace("%next_page%", hasNextPage ? Integer.toString(page + 1) : "")
+                .replace("{next_page}", hasNextPage ? Integer.toString(page + 1) : "");
 
         return line;
     }

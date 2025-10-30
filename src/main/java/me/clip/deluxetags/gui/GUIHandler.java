@@ -9,6 +9,7 @@ import me.clip.deluxetags.DeluxeTags;
 import me.clip.deluxetags.config.Lang;
 import me.clip.deluxetags.tags.DeluxeTag;
 import me.clip.deluxetags.utils.MsgUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -133,8 +134,27 @@ public class GUIHandler implements Listener {
             plugin.getLogger().info("Sending player to store item url");
             plugin.getLogger().info(plugin.getCfg().getStoreItemUrl());
 
-            // @todo Clickable link in chat
-        } else if (slot == 53) {
+            // ✅ Works exactly like in-game /tellraw command
+            String storeUrl = plugin.getCfg().getStoreItemUrl();
+            String tellrawCmd = "tellraw " + p.getName() + " [" +
+                    "{\"text\":\"§l§7[§r\",\"color\":\"gray\"}," +
+                    "{\"text\":\"§l§bW\",\"color\":\"aqua\"}," +
+                    "{\"text\":\"§l§3W\",\"color\":\"dark_aqua\"}," +
+                    "{\"text\":\"§l§dS\",\"color\":\"light_purple\"}," +
+                    "{\"text\":\"§l§7] §r\",\"color\":\"gray\"}," +
+                    "{\"text\":\"§a§lClick here to open our §b§lStore\",\"underlined\":true," +
+                    "\"click_event\":{\"action\":\"open_url\",\"url\":\"" + storeUrl + "\"}," +
+                    "\"hover_event\":{\"action\":\"show_text\",\"value\":\"§7✨ Open the official §bWWS Webstore §7in your browser ✨\"}" +
+                    "}," +
+                    "{\"text\":\" §l§7★\",\"color\":\"gray\"}" +
+                    "]";
+
+
+
+            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), tellrawCmd);
+
+
+    } else if (slot == 53) {
             openMenu(p, gui.getPage()+1);
         }
     }

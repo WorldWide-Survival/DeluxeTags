@@ -126,7 +126,14 @@ public class GUIHandler implements Listener {
 
         } else if (slot == 45) {
             openMenu(p, gui.getPage()-1);
+        } else if (slot == 51) {
+            TagGUI.close(p);
+            p.closeInventory();
 
+            plugin.getLogger().info("Sending player to store item url");
+            plugin.getLogger().info(plugin.getCfg().getStoreItemUrl());
+
+            // @todo Clickable link in chat
         } else if (slot == 53) {
             openMenu(p, gui.getPage()+1);
         }
@@ -266,6 +273,18 @@ public class GUIHandler implements Listener {
                 processLore(options.getNextPageItem().getLore(), p, null, page, true)
             );
             gui.setItem(53, nextPage);
+        }
+
+        DisplayItem storeItem = options.getStoreItem();
+        if (storeItem != null) {
+            ItemStack store = TagGUI.createItem(
+                storeItem.getMaterial(),
+                storeItem.getData(),
+                1,
+                plugin.setPlaceholders(p, replacePageNumbers(storeItem.getName(), page, hasNextPage), null),
+                processLore(storeItem.getLore(), p, null, page, hasNextPage)
+            );
+            gui.setItem(51, store);
         }
 
         gui.setPage(page);

@@ -11,6 +11,7 @@ public class GUIOptions {
 	private DisplayItem hasTagItem;
 	private DisplayItem noTagItem;
 	private DisplayItem exitItem;
+	private DisplayItem storeItem;
 	private DisplayItem nextPageItem;
 	private DisplayItem previousPageItem;
 
@@ -38,11 +39,14 @@ public class GUIOptions {
 				case EXIT_ITEM:
 					this.exitItem = config.loadGuiItem(type);
 					break;
-				case NEXT_PAGE:
+                case STORE_ITEM:
+                    this.storeItem = config.loadGuiItem(type);
+                    break;
+                case PREVIOUS_PAGE:
+                    this.previousPageItem = config.loadGuiItem(type);
+                    break;
+                case NEXT_PAGE:
 					this.nextPageItem = config.loadGuiItem(type);
-					break;
-				case PREVIOUS_PAGE:
-					this.previousPageItem = config.loadGuiItem(type);
 					break;
 			}
 		}
@@ -67,6 +71,10 @@ public class GUIOptions {
 	public DisplayItem getExitItem() {
 		return exitItem;
 	}
+
+    public DisplayItem getStoreItem() {
+        return storeItem;
+    }
 
 	public DisplayItem getNextPageItem() {
 		return nextPageItem;

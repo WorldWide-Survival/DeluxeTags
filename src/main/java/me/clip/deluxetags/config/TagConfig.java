@@ -98,6 +98,12 @@ public class TagConfig {
     config.addDefault("gui.exit_item.displayname", "&cClick to exit");
     config.addDefault("gui.exit_item.lore",
         Collections.singletonList("&7Exit the tags menu"));
+    config.addDefault("gui.store_item.material", "AIR");
+    config.addDefault("gui.store_item.data", 0);
+    config.addDefault("gui.store_item.displayname", "&cClick to view store");
+    config.addDefault("gui.store_item.lore",
+        Collections.singletonList("&7View our store"));
+    config.addDefault("gui.store_item.url", null);
     config.addDefault("gui.next_page.material", "PAPER");
     config.addDefault("gui.next_page.data", 0);
     config.addDefault("gui.next_page.displayname", "&6Next page: %page%");
@@ -240,4 +246,8 @@ public class TagConfig {
     config.set("deluxetags." + identifier, null);
     plugin.saveConfig();
   }
+
+    public String getStoreItemUrl() {
+        return config.getString("gui.store_item.url");
+    }
 }

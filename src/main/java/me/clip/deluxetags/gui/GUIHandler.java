@@ -134,7 +134,7 @@ public class GUIHandler implements Listener {
             plugin.getLogger().info("Sending player to store item url");
             plugin.getLogger().info(plugin.getCfg().getStoreItemUrl());
 
-            // ✅ Works exactly like in-game /tellraw command
+            
             String storeUrl = plugin.getCfg().getStoreItemUrl();
             String tellrawCmd = "tellraw " + p.getName() + " [" +
                     "{\"text\":\"§l§7[§r\",\"color\":\"gray\"}," +
